@@ -14,7 +14,7 @@ Repositori ini berisi prototipe **Sistem Deteksi dan Pencegahan Intrusi Berbasis
 
 ### 👥 Anggota Kelompok
 * **Kelompok [X]**
-  1. [Nama Anggota 1] — [NIM]
+  1. [Jois Taludio 1] — [25.55.1821]
   2. [Nama Anggota 2] — [NIM]
   3. [Nama Anggota 3] — [NIM]
 
