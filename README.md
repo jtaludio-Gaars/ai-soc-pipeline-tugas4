@@ -17,6 +17,7 @@ Repositori ini berisi prototipe **Sistem Deteksi dan Pencegahan Intrusi Berbasis
   1. [Jois Taludio 1] — [25.55.1821]
   2. [Nama Anggota 2] — [NIM]
   3. [Nama Anggota 3] — [NIM]
+  4. [Nama Anggota 3] — [NIM]
 
 ### 🔗 Tautan Artefak Terkait
 * **Video Demonstrasi (Unlisted, 7–10 menit):** `[Masukkan tautan YouTube/Google Drive di sini]`
