@@ -1,60 +1,60 @@
-# AI-SOC End-to-End Security Pipeline (5-Layer AI-IDS/IPS)
+# AI-SOC End-to-End Security Pipeline (5-Layer AI-IDS/IPS) — v2.0.0
 **Tugas 4 (Kelompok) — Cyber Security (PJ065) | S2 Informatika PJJ — Universitas Amikom Yogyakarta**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-RandomForest-orange.svg)](https://scikit-learn.org/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite3-lightgrey.svg)](https://www.sqlite.org/)
 [![MITRE ATT&CK](https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-red.svg)](https://attack.mitre.org/)
 [![UU PDP Compliant](https://img.shields.io/badge/Privacy-UU%20PDP%2027%2F2022-brightgreen.svg)]()
 
 ---
 
 ## 📌 Deskripsi Proyek
-Repositori ini berisi prototipe **Sistem Deteksi dan Pencegahan Intrusi Berbasis AI secara End-to-End (*5-Layer AI-SOC Pipeline*)** yang dirancang untuk mengatasi masalah *alert fatigue* pada operasional *Security Operations Center* (SOC) modern. Sistem ini mampu menangkap telemetri jaringan, melakukan pra-pemrosesan fitur, menjalankan inferensi *Machine Learning* dengan **Explainable AI (XAI)**, mengorelasikan peringatan ke kerangka kerja **MITRE ATT&CK**, serta mengeksekusi tindakan mitigasi otomatis (**SOAR**) dengan mekanisme *Graduated Response*, *whitelisting*, dan *Human-in-the-Loop* (HITL).
+Repositori ini berisi prototipe **Sistem Deteksi dan Pencegahan Intrusi Berbasis AI secara End-to-End (*5-Layer AI-SOC Pipeline v2.0.0*)** yang dirancang untuk mengatasi masalah *alert fatigue* pada operasional *Security Operations Center* (SOC) modern. Sistem ini mampu menangkap telemetri jaringan, melakukan penyaringan awal (*Early-Drop Blocklist Guard*) dan anonimisasi IP, menjalankan inferensi *Machine Learning* dengan **Explainable AI (XAI)** lokal maupun global, mengorelasikan peringatan ke kerangka kerja **MITRE ATT&CK** dalam jendela geser 60 detik, serta mengeksekusi mitigasi otomatis (**SOAR**) dengan *Graduated Response*, *whitelisting*, *Human-in-the-Loop* (HITL), dan *rollback* pembukaan blokir IP.
 
 ### 👥 Anggota Kelompok
-* **Kelompok [X]**
-  1. [Jois Taludio 1] — [25.55.1821]
+- **Kelompok [X]**
+  1. Jois Taludio — 25.55.1821
   2. [Nama Anggota 2] — [NIM]
   3. [Nama Anggota 3] — [NIM]
-  4. [Nama Anggota 3] — [NIM]
 
 ### 🔗 Tautan Artefak Terkait
-* **Video Demonstrasi (Unlisted, 7–10 menit):** `[Masukkan tautan YouTube/Google Drive di sini]`
-* **Artikel Paper Ilmiah (IEEE 2-Kolom PDF):** `[Nama_File_Paper_IEEE_Tugas4.pdf]`
+- **Video Demonstrasi (Unlisted, 7–10 menit):** `[Masukkan tautan YouTube/Google Drive di sini]`
+- **Artikel Paper Ilmiah (IEEE 2-Kolom PDF):** `[Tugas Paper_IEEE_AI_SOC_Pipeline_Finall.pdf]`
 
 ---
 
-## 🏗️ Arsitektur 5 Lapisan (End-to-End Pipeline)
+## 🏗️ Arsitektur 5 Lapisan (v2.0.0)
 
 ```text
 [ Layer 1: Data Collection ]
-  Generator telemetri jaringan (Benign, Port Scan, Brute Force, Slow-Rate Evasion)
+  Generator telemetri jaringan (Benign, Port Scan, Brute Force, Slow-Rate Evasion) + input manual API
              │
              ▼
 [ Layer 2: Ingestion & Preprocessing ]
-  Ekstraksi 5 fitur utama & anonimisasi IP otomatis (UU PDP No. 27/2022)
+  Validasi Pydantic, ekstraksi 5 fitur, anonimisasi IP (UU PDP No. 27/2022), & Early-Drop Blocklist Guard
              │
              ▼
 [ Layer 3: AI Inference Engine (FastAPI + Scikit-Learn) ]
-  RandomForestClassifier → Threat Score + Top-3 Feature Importance (XAI)
+  RandomForestClassifier (100 pohon, max_depth=8) → Threat Score + XAI (Global & Local Z-Score Deviation)
              │
              ▼
 [ Layer 4: SIEM & Correlation ]
-  Penyimpanan JSON Alert terpusat + Pemetaan taktik/teknik MITRE ATT&CK
+  SQLite persisten (ai_soc_pipeline.db), MITRE ATT&CK v16, & Korelasi Insiden lintas-event (60 detik)
              │
              ▼
 [ Layer 5: Automated Response (SOAR) ]
-  Graduated Response: LOG_ONLY | ESCALATE_HITL | BLOCK_IP_FIREWALL (+ Whitelist)
+  Graduated Response (LOG_ONLY | ESCALATE_HITL | BLOCK_IP_FIREWALL), Whitelist, HITL Resolve, & Rollback/Unblock
 ```
 
 ---
 
 ## 📁 Struktur Repositori
 ```text
-ai-soc-pipeline/
-├── ai_soc_pipeline.py          # Kode utama prototipe 5-lapisan (FastAPI + ML/XAI + SIEM + SOAR)
-├── requirements.txt            # Daftar dependensi Python (opsional)
+ai-soc-pipeline-tugas4/
+├── ai_soc_pipeline_final.py    # Kode utama prototipe 5-lapisan v2.0.0 (FastAPI + ML/XAI + SIEM + SOAR)
+├── ai_soc_pipeline.db          # Basis data SQLite persisten (otomatis dibuat saat server dijalankan)
 ├── README.md                   # Dokumentasi reproduktifitas proyek
 └── docs/                       # Tangkapan layar bukti pengujian & diagram arsitektur
 ```
@@ -64,11 +64,11 @@ ai-soc-pipeline/
 ## 🚀 Panduan Instalasi & Reproduktifitas
 
 ### 1. Prasyarat
-* Python **3.10+**
-* `pip` (Python package manager)
+- Python **3.10+**
+- `pip` (Python package manager)
 
 ### 2. Instalasi Dependensi
-Clone repositori ini atau simpan file `ai_soc_pipeline.py` di folder kerja Anda (misalnya `Downloads`), lalu buka terminal/PowerShell dan jalankan:
+Clone repositori ini atau simpan file `ai_soc_pipeline_final.py` di folder kerja Anda, lalu buka terminal/PowerShell dan jalankan:
 
 ```bash
 pip install fastapi uvicorn scikit-learn numpy pydantic
@@ -78,7 +78,7 @@ pip install fastapi uvicorn scikit-learn numpy pydantic
 Jalankan server menggunakan Uvicorn pada port `8001` (terisolasi di *localhost*):
 
 ```bash
-uvicorn ai_soc_pipeline:app --host 127.0.0.1 --port 8001
+uvicorn ai_soc_pipeline_final:app --host 127.0.0.1 --port 8001
 ```
 
 Setelah muncul pesan `Uvicorn running on http://127.0.0.1:8001`, buka browser dan akses antarmuka pengujian interaktif (**Swagger UI**) di:
@@ -93,10 +93,13 @@ http://localhost:8001/docs
 | Method | Endpoint | Fungsi Utama |
 | :--- | :--- | :--- |
 | `GET` | `/` | Informasi status sistem dan daftar 5 lapisan pipeline. |
-| `POST` | `/api/v1/pipeline/analyze` | Menganalisis 1 event telemetri jaringan secara *end-to-end* (XAI, MITRE, SOAR). |
+| `POST` | `/api/v1/pipeline/analyze` | Menganalisis 1 event telemetri jaringan secara *end-to-end* (Early-Drop, XAI, MITRE, SOAR). |
 | `POST` | `/api/v1/evaluate/red-team` | Menjalankan simulasi 4 kelas trafik (*Benign*, *Port Scan*, *Brute Force*, *Slow-Rate Evasion*) dan menghitung metrik evaluasi otomatis. |
 | `GET` | `/api/v1/siem/alerts` | Menampilkan log peringatan JSON terbaru di SIEM (dengan IP termasking). |
-| `GET` | `/api/v1/soar/status` | Menampilkan daftar `whitelisted_ips`, `blocked_ips`, dan antrean *Human-in-the-Loop* (`hitl_queue`). |
+| `GET` | `/api/v1/siem/incidents` | Menampilkan daftar insiden hasil korelasi lintas-event dalam jendela geser 60 detik. |
+| `GET` | `/api/v1/soar/status` | Menampilkan `whitelisted_ips`, `blocked_ips`, jumlah `dropped_events`, riwayat *rollback*, dan antrean *HITL*. |
+| `POST` | `/api/v1/soar/hitl/resolve` | Aksi analis SOC Tier-2 untuk memutuskan `BLOCK` atau `DISMISS` pada tiket antrean HITL. |
+| `POST` | `/api/v1/soar/unblock` | Mekanisme *rollback* untuk membuka blokir IP apabila terbukti *false positive*. |
 
 ### Contoh Perintah Uji Cepat (`curl`)
 ```bash
@@ -105,38 +108,33 @@ curl -X POST "http://localhost:8001/api/v1/evaluate/red-team?samples_per_class=2
 
 ---
 
-## 📊 Hasil Pengujian Empiris (Red Teaming & Evaluasi)
+## 📊 Hasil Pengujian Empiris v2.0.0 (Red Teaming & Evaluasi)
 
-Pengujian dilakukan menggunakan `samples_per_class=25` (total **100 event**: 25 *Benign*, 25 *Port Scan*, 25 *Brute Force*, 25 *Slow-Rate Evasion*):
+Pengujian dijalankan melalui Swagger UI menggunakan `samples_per_class=25` (total **100 event**: 25 *Benign*, 25 *Port Scan*, 25 *Brute Force*, 25 *Slow-Rate Evasion*):
 
 ### 1. Metrik Klasifikasi & Operasional
-| Metrik | Nilai Aktual | Keterangan |
+| Metrik | Nilai Aktual v2.0.0 | Keterangan |
 | :--- | :---: | :--- |
-| **Precision** | `1.0` (100%) | Tidak ada *false alarm* (`FP = 0`) |
-| **Recall** | `1.0` (100%) | Seluruh serangan terdeteksi (`FN = 0`) |
-| **F1-Score** | `1.0` (100%) | Keseimbangan presisi dan recall pada dataset simulasi |
-| **False Positive Rate (FPR)** | `0.0` (0%) | `TN = 25`, `FP = 0` |
-| **Confusion Matrix** | `TN: 25, FP: 0, FN: 0, TP: 75` | 100/100 event terklasifikasi benar |
-| **Avg MTTD** (*Mean Time to Detect*) | `7.731 ms` | Waktu rata-rata inferensi AI & XAI |
-| **Avg MTTR** (*Mean Time to Respond*) | `0.008 ms` | Waktu rata-rata eksekusi playbook SOAR |
+| **Total event dikirimkan** | `100 event` | 25 event per kelas |
+| **Early-Drop di Layer 2** | `38 event (38%)` | Serangan berulang langsung dihentikan sebelum masuk AI |
+| **Event dievaluasi mesin AI** | `62 event (62%)` | 25 Benign dan 37 Serangan unik |
+| **Precision / Recall / F1-Score** | `1.00 / 1.00 / 1.00` | Pada 62 event yang dievaluasi model |
+| **False Positive Rate (FPR)** | `0.00` (0%) | `TN = 25`, `FP = 0` |
+| **Confusion Matrix** | `TN: 25, FP: 0, FN: 0, TP: 37` | 62/62 event terklasifikasi benar |
+| **Avg MTTD** (*Mean Time to Detect*) | `83.723 ms` | Inferensi AI + XAI lokal per-event |
+| **Avg MTTR** (*Mean Time to Respond*) | `10.234 ms` | Eksekusi playbook SOAR + penulisan SQLite |
+| **Insiden Terkorelasi (60s)** | `1 insiden (CRITICAL)` | `INC-1798163325252-144` (37 alert, 3 teknik MITRE) |
+| **IP Unik Diblokir** | `37 IP` | 20 `PORT_SCAN`, 13 `BRUTE_FORCE`, 4 `EVASION_SLOW_RATE` |
 
-### 2. Contoh Output Pipeline (`POST /api/v1/pipeline/analyze`)
-* **Input:** `src_ip: "192.168.10.55"`, `req_per_sec: 45.2`, `failed_auth_count: 18`
-* **Anonimisasi UU PDP:** `src_ip_masked: "192.168.xxx.xxx"`
-* **Prediksi & Threat Score:** `BRUTE_FORCE` (`1.0`)
-* **Pemetaan MITRE ATT&CK:** `T1110` (*Credential Access — Brute Force*)
-* **Explainable AI (Top 3 Features):**
-  1. `failed_auth_count` (`value: 18`, `importance: 0.3075`)
-  2. `unique_ports_scanned` (`value: 1`, `importance: 0.2527`)
-  3. `avg_packet_size` (`value: 280.5`, `importance: 0.197`)
-* **Tindakan SOAR:** `BLOCK_IP_FIREWALL` (`hitl_required: false`)
+### 2. Contoh Respons Early-Drop & Rollback
+- **Early-Drop (`DROPPED_BY_BLOCKLIST`):** Event dari IP yang sudah diblokir langsung dihentikan di Layer 2 dengan referensi ID alert sebelumnya (mis. `ALT-1798163325252-507`).
+- **Rollback (`POST /api/v1/soar/unblock`):** IP `172.20.1.26` berhasil dibuka blokirnya oleh `SOC-Analyst-01` dengan status `"action": "ROLLBACK_UNBLOCK_IP"` dan tercatat di `ROLLBACK_LOG`.
 
----
 
 ## ⚖️ Tata Kelola, Etika & Keterbatasan Sistem
-* **Kepatuhan Privasi (UU PDP No. 27/2022):** Seluruh alamat IP sumber disamarkan secara otomatis (`anonymize_ip()`) sebelum disimpan ke log SIEM atau ditampilkan pada antrean analis.
-* **Keterbatasan (*System Limitations*):** Nilai metrik sempurna (`F1 = 1.0`, `FPR = 0`) dihasilkan pada data telemetri sintetis yang terpisah jelas antar kelas. Pengujian di lingkungan produksi memerlukan validasi lanjutan menggunakan dataset lalu lintas riil (seperti `CIC-IDS2017` atau `UNSW-NB15`) serta mekanisme *re-training* berkala untuk mengatasi *concept drift*.
-* **Pengembangan Lanjutan:** Integrasi dengan Elastic Security/Wazuh riil, Shuffle SOAR webhook, dan pemblokiran dinamis berbasis `iptables`/eBPF.
+- **Kepatuhan Privasi (UU PDP No. 27/2022):** Seluruh alamat IP sumber disamarkan otomatis dua oktet terakhir (`anonymize_ip()`) pada log SIEM, insiden terkorelasi, antrean HITL, dan respons *rollback*.
+- **Keterbatasan (*System Limitations*):** Metrik sempurna (`F1 = 1.0`, `FPR = 0`) diperoleh pada data sintetis bersih. Pada uji gangguan (*noise* 0,5 simpangan baku), FPR meningkat menjadi `0.345` dengan `EVASION_SLOW_RATE` sebagai kelas tersulit. Selain itu, Early-Drop saat ini berjalan di lapisan aplikasi FastAPI (belum terhubung ke `iptables`/`nftables`), serta belum dilengkapi autentikasi RBAC/JWT.
+- **Pengembangan Lanjutan:** Validasi menggunakan dataset jaringan riil (`CICIDS2017` revisi / `UNSW-NB15`), integrasi SHAP/LIME, autentikasi RBAC, serta koneksi ke firewall OS dan platform SIEM eksternal (Wazuh/Elastic Security).
 
 ---
 
